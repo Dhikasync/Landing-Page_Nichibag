@@ -47,10 +47,8 @@ jobs:
       - name: Install backend dependencies
         run: npm ci --prefix Server
 
-      # GitHub runner sudah punya library browser. Cukup install Chromium,
-      # tidak perlu `install --with-deps` yang menjalankan apt-get.
-      - name: Install Chromium
-        run: npx playwright install chromium
+      # Tidak ada install browser: runner GitHub sudah menyediakan Google
+      # Chrome dan playwright.config.ts memakai channel 'chrome'.
 
       # playwright.config.ts yang menyalakan backend + frontend lewat
       # `webServer` dan menjalankan global setup (login admin).

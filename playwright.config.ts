@@ -64,8 +64,8 @@ export default defineConfig({
       name: 'Google Chrome',
       use: {
         ...devices['Desktop Chrome'],
-        // CI pakai Chromium bawaan; lokal pakai Google Chrome asli.
-        channel: process.env.CI ? undefined : 'chrome',
+        // Selalu pakai Google Chrome sistem (tersedia di runner GitHub).
+        channel: 'chrome',
       }
     },
 

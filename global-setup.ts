@@ -4,12 +4,8 @@ import fs from 'fs';
 async function globalSetup(config: FullConfig) {
   const { baseURL, storageState } = config.projects[0].use;
   
-  // CI memakai Chromium bawaan Playwright (diinstall via `playwright install`),
-  // sedangkan lokal memakai Google Chrome.
-  console.log('Launching browser for global setup...');
-  const browser = await chromium.launch(
-    process.env.CI ? {} : { channel: 'chrome' }
-  );
+  console.log('Launching Google Chrome for global setup...');
+  const browser = await chromium.launch({ channel: 'chrome' });
   
   const page = await browser.newPage();
 
