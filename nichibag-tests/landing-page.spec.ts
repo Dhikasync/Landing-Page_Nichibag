@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 
 // -- Tes 1: Verifikasi Halaman Utama --
 test('halaman utama (Home) terload dengan benar dan menampilkan judul', async ({ page }) => {
-  await page.goto('http://localhost:5173/');
+  await page.goto('/');
   const pageTitle = page.getByRole('heading', { name: 'Produk Terlaris yang Wajib Dimiliki' });
   await expect(pageTitle).toBeVisible();
 });
@@ -11,7 +11,7 @@ test('halaman utama (Home) terload dengan benar dan menampilkan judul', async ({
 
 // -- Tes 2: Verifikasi Navigasi ke Halaman About --
 test('dapat menavigasi ke halaman About dan menampilkan kontennya', async ({ page }) => {
-  await page.goto('http://localhost:5173/');
+  await page.goto('/');
   await page.getByRole('navigation').getByRole('link', { name: 'About' }).click();
   await page.waitForURL('**/about');
   // PERBAIKAN: Tambahkan `exact: true` dan `level: 1` untuk locator yang paling spesifik
@@ -27,7 +27,7 @@ test('dapat menavigasi ke halaman About dan menampilkan kontennya', async ({ pag
 
 // -- Tes 3: Verifikasi Navigasi ke Halaman Service --
 test('dapat menavigasi ke halaman Service dan menampilkan kontennya', async ({ page }) => {
-  await page.goto('http://localhost:5173/');
+  await page.goto('/');
   await page.getByRole('navigation').getByRole('link', { name: 'Service' }).click();
   await page.waitForURL('**/services');
   const servicePageHeading = page.getByRole('heading', { name: 'Layanan Kami' });
@@ -37,7 +37,7 @@ test('dapat menavigasi ke halaman Service dan menampilkan kontennya', async ({ p
 
 // -- Tes 4: Verifikasi Navigasi ke Halaman Contact Us --
 test('dapat menavigasi ke halaman Contact Us dan menampilkan kontennya', async ({ page }) => {
-  await page.goto('http://localhost:5173/');
+  await page.goto('/');
   await page.getByRole('navigation').getByRole('link', { name: 'Contact Us' }).click();
   await page.waitForURL('**/contact');
   // PERBAIKAN: Cari parent unik (#contact) dulu, baru cari heading di dalamnya

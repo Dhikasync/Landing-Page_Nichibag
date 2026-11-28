@@ -30,10 +30,25 @@ if (!fs.existsSync(uploadDir)){
     fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Menyalakan logging query Mongoose untuk debugging
-mongoose.set('debug', true);
+// Logging query Mongoose hanya saat development agar tidak membocorkan
+// detail query di production.
+if (process.env.NODE_ENV !== 'production') {
+  mongoose.set('debug', true);
+}
 
-mongoose.connect(process.env.MONGO_URI);
+if (!process.env.MONGO_URI) {
+  console.error('❌ MONGO_URI belum diatur. Salin Server/.env.example ke Server/.env.');
+  process.exit(1);
+}
+
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  console.error('❌ JWT_SECRET wajib diatur di production.');
+  process.exit(1);
+}
+
+mongoose.connect(process.env.MONGO_URI).catch((error) => {
+  console.error('❌ Gagal memulai koneksi MongoDB:', error.message);
+});
 
 const db = mongoose.connection;
 
@@ -50,7 +65,13 @@ db.once("open", async () => {
   await seedAdmin();
 });
 
-app.use(cors());
+// Izinkan origin frontend yang dikonfigurasi; fallback ke semua origin
+// hanya untuk kemudahan development.
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
+  : true;
+
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));

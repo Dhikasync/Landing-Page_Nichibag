@@ -2,9 +2,10 @@ import React, { useState } from "react";
 import { User, Lock } from "lucide-react";
 import { motion as Motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
+import { api } from "../api/client";
+import { setToken } from "../utils/auth";
 
 const MySwal = withReactContent(Swal);
 
@@ -19,10 +20,9 @@ const LoginPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Data yang akan dikirim ke server:", form);
 
     try {
-      const res = await axios.post("http://127.0.0.1:5000/auth/login", form);
+      const res = await api.post("/auth/login", form);
 
       await MySwal.fire({
         title: "Login Berhasil 🎉",
@@ -32,7 +32,8 @@ const LoginPage = () => {
         showConfirmButton: false,
       });
 
-      navigate("/Dashboard");
+      setToken(res.data.token);
+      navigate("/dashboard");
     } catch (err) {
       MySwal.fire({
         title: "Login Gagal ❌",
@@ -40,7 +41,6 @@ const LoginPage = () => {
         icon: "error",
         confirmButtonText: "Coba Lagi",
       });
-      console.error("Error dari Axios:", err);
     }
   };
 

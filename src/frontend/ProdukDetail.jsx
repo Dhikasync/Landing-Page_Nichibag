@@ -2,9 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import axios from "axios";
 import { motion as Motion } from "framer-motion";
-// Import Icon tambahan: Plus, Minus, ShoppingBag
+// Import Icon tambahan: Plus, Minus
 import {
   ShoppingCart,
   ChevronLeft,
@@ -16,24 +15,13 @@ import {
   Ruler,
   Plus,
   Minus,
-  ShoppingBag,
 } from "lucide-react";
 
 // 1. Import SweetAlert dan CartContext
 import Swal from "sweetalert2";
 import { useCart } from "../context/CartContext";
-
-const fadeInUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: "easeInOut",
-    },
-  },
-};
+import { api, resolveImageUrl } from "../api/client";
+import { fadeInUp } from "../constants/motion";
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -60,9 +48,7 @@ const ProductDetail = () => {
       try {
         setLoading(true);
         setError(null);
-        const response = await axios.get(
-          `http://127.0.0.1:5000/products/${id}`
-        );
+        const response = await api.get(`/products/${id}`);
         const productData = response.data;
         setProduct(productData);
 
@@ -190,7 +176,7 @@ const ProductDetail = () => {
                 <div className="relative mb-4 border rounded-lg overflow-hidden shadow-lg bg-white">
                   <div className="aspect-square w-full">
                     <img
-                      src={`http://127.0.0.1:5000${productImages[currentIndex]}`}
+                      src={resolveImageUrl(productImages[currentIndex])}
                       alt={product.name}
                       className="w-full h-full object-cover"
                     />
@@ -224,7 +210,7 @@ const ProductDetail = () => {
                       }`}
                     >
                       <img
-                        src={`http://127.0.0.1:5000${img}`}
+                        src={resolveImageUrl(img)}
                         alt={`Thumbnail ${index + 1}`}
                         className="w-full h-auto object-cover aspect-square"
                       />

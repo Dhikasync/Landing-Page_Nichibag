@@ -2,22 +2,11 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import axios from "axios";
 import { motion as Motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-
-// Definisikan varian animasi
-const fadeInUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: "easeInOut",
-    },
-  },
-};
+import { api, resolveImageUrl } from "../api/client";
+import { formatRupiah } from "../utils/format";
+import { fadeInUp } from "../constants/motion";
 
 const Katalog = () => {
   const [products, setProducts] = useState([]);
@@ -41,8 +30,8 @@ const Katalog = () => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const response = await axios.get("http://127.0.0.1:5000/products");
-        setProducts(response.data);
+        const response = await api.get("/products");
+        setProducts(Array.isArray(response.data) ? response.data : []);
       } catch (error) {
         console.error("Gagal mengambil data produk:", error);
       } finally {
@@ -79,17 +68,8 @@ const Katalog = () => {
     })
     .filter((product) => {
       // Filter Search Query
-      return product.name.toLowerCase().includes(searchQuery.toLowerCase());
+      return (product.name || "").toLowerCase().includes(searchQuery.toLowerCase());
     });
-    
-  const formatRupiah = (number) => {
-    const validNumber = typeof number === 'number' ? number : 0;
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0
-    }).format(validNumber);
-  };
 
   if (loading) {
     return (
@@ -160,9 +140,9 @@ const Katalog = () => {
                   className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 group h-full flex flex-col border-2 border-red-800"
                 >
                   <div className="relative w-full aspect-square overflow-hidden bg-gray-200">
-                    {product.colors && product.colors.length > 0 ? (
+                    {product.colors?.[0]?.imageUrls?.[0] ? (
                       <img
-                        src={`http://127.0.0.1:5000${product.colors[0].imageUrls[0]}`}
+                        src={resolveImageUrl(product.colors[0].imageUrls[0])}
                         alt={product.name}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 border-b-2 border-red-800"
                       />

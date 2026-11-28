@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
+import { clearToken } from "../utils/auth";
 import {
   LayoutDashboard,
   Package,
@@ -14,6 +15,7 @@ import {
   Box,
   LogOut,
   Home,
+  Briefcase,
 } from "lucide-react";
 
 const MySwal = withReactContent(Swal);
@@ -53,15 +55,17 @@ const AdminLayout = ({ children }) => {
       cancelButtonText: "Batal",
     }).then((result) => {
       if (result.isConfirmed) {
-        navigate("/Admin");
+        clearToken();
+        navigate("/login", { replace: true });
       }
     });
   };
 
   const navItems = [
-    { href: "/Dashboard", icon: LayoutDashboard, label: "Dashboard" },
+    { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
     { href: "/kelola-home", icon: Home, label: "Kelola Halaman Utama" },
-    { href: "/kelola-Produk", icon: Package, label: "Kelola Produk" },
+    { href: "/kelola-produk", icon: Package, label: "Kelola Produk" },
+    { href: "/kelola-services", icon: Briefcase, label: "Kelola Layanan" },
     { href: "/kelola-about", icon: CircleUser, label: "Kelola About" },
   ];
 

@@ -1,6 +1,7 @@
 // src/frontend/Footer.jsx
 
 import React from "react";
+import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { 
   faInstagram, 
@@ -8,14 +9,10 @@ import {
   faWhatsapp 
 } from "@fortawesome/free-brands-svg-icons";
 import { faStore } from "@fortawesome/free-solid-svg-icons";
+import { userMenuItems } from "../constants/navigation";
 
 const Footer = () => {
-  const menuItems = [
-    { name: "Collection", path: "/" },
-    { name: "About", path: "/about" },
-    { name: "Service", path: "/services" },
-    { name: "Contact Us", path: "/contact" },
-  ];
+  const menuItems = userMenuItems;
 
   const socialLinks = [
     { href: "https://www.instagram.com/nichibag.id", icon: faInstagram, label: "Instagram" },
@@ -46,14 +43,14 @@ const Footer = () => {
               Quick Links
             </h3>
             <ul className="space-y-3">
-              {menuItems.map((item, index) => (
-                <li key={index}>
-                  <a
-                    href={item.path}
+              {menuItems.map((item) => (
+                <li key={item.name}>
+                  <Link
+                    to={item.path}
                     className="text-red-700 hover:text-red-300 transition-colors"
                   >
                     {item.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

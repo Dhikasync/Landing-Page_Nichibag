@@ -3,33 +3,35 @@ import { carouselController, featuredProductController, categoryController, hero
 import Carousel from '../models/Carousel.js';
 import FeaturedProduct from '../models/FeaturedProduct.js';
 import Category from '../models/Category.js';
+import { testingOnly } from '../middleware/testingOnly.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // Rute Tombol Hero
 router.get('/hero-button', heroButtonController.get);
-router.put('/hero-button', heroButtonController.update);
+router.put('/hero-button', requireAuth, heroButtonController.update);
 
 // Carousel Routes
 router.get('/carousel', carouselController.getAll);
-router.post('/carousel', carouselController.add);
-router.put('/carousel/:id', carouselController.update);
-router.delete('/carousel/:id', carouselController.delete);
+router.post('/carousel', requireAuth, carouselController.add);
+router.put('/carousel/:id', requireAuth, carouselController.update);
+router.delete('/carousel/:id', requireAuth, carouselController.delete);
 
 // Featured Products Routes
 router.get('/featured-products', featuredProductController.getAll);
-router.post('/featured-products', featuredProductController.add);
-router.put('/featured-products/:id', featuredProductController.update);
-router.delete('/featured-products/:id', featuredProductController.delete);
+router.post('/featured-products', requireAuth, featuredProductController.add);
+router.put('/featured-products/:id', requireAuth, featuredProductController.update);
+router.delete('/featured-products/:id', requireAuth, featuredProductController.delete);
 
 // Categories Routes
 router.get('/categories', categoryController.getAll);
-router.post('/categories', categoryController.add);
-router.put('/categories/:id', categoryController.update);
-router.delete('/categories/:id', categoryController.delete);
+router.post('/categories', requireAuth, categoryController.add);
+router.put('/categories/:id', requireAuth, categoryController.update);
+router.delete('/categories/:id', requireAuth, categoryController.delete);
 
 // ROUTE KHUSUS UNTUK TESTING -- HAPUS SEMUA DATA KONTEN HOME
-router.post('/testing/reset', async (req, res) => {
+router.post('/testing/reset', testingOnly, async (req, res) => {
   try {
     // Hapus semua dokumen dari koleksi-koleksi ini
     await Carousel.deleteMany({});

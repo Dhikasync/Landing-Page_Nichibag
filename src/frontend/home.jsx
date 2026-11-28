@@ -1,7 +1,6 @@
 // src/frontend/home.jsx
 
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import { Link } from "react-router-dom";
 import { motion as Motion } from "framer-motion";
 
@@ -9,31 +8,12 @@ import { motion as Motion } from "framer-motion";
 import Carousel from "../components/Carousel";
 import Button from "../components/ButtonProduct";
 import HeroSection from "../components/HeroSection";
-
-// Konfigurasi Animasi
-const fadeInUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: "easeInOut",
-    },
-  },
-};
+import { api, resolveImageUrl } from "../api/client";
+import { formatRupiah } from "../utils/format";
+import { fadeInUp } from "../constants/motion";
 
 // --- KOMPONEN PRODUK TERLARIS ---
 const Product = ({ products }) => {
-  const formatRupiah = (number) => {
-    const validNumber = typeof number === 'number' ? number : 0;
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0
-    }).format(validNumber);
-  };
-
   return (
     <section>
       <div className="mx-auto max-w-screen-xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
@@ -67,7 +47,7 @@ const Product = ({ products }) => {
               <Link to={product.link || "/katalog"} className="group block overflow-hidden">
                 <div className="relative">
                   <img
-                    src={`http://127.0.0.1:5000${product.url}`}
+                    src={resolveImageUrl(product.url)}
                     alt={product.nama}
                     className="h-[200px] w-full object-cover transition duration-500 group-hover:scale-105 sm:h-[250px] rounded-md"
                   />
@@ -156,7 +136,7 @@ const Category = ({ categories }) => {
               */}
               <Link to={category.link || "/katalog"} className="group block overflow-hidden">
                 <img
-                  src={`http://127.0.0.1:5000${category.url}`}
+                  src={resolveImageUrl(category.url)}
                   alt={category.nama}
                   className="h-[200px] w-full object-cover transition duration-500 group-hover:scale-105 sm:h-[250px] rounded-md"
                 />
@@ -183,8 +163,8 @@ const Home = () => {
     const fetchHomeData = async () => {
       try {
         const [featuredRes, categoryRes] = await Promise.all([
-          axios.get("http://127.0.0.1:5000/home/featured-products"),
-          axios.get("http://127.0.0.1:5000/home/categories")
+          api.get("/home/featured-products"),
+          api.get("/home/categories"),
         ]);
         setFeaturedProducts(featuredRes.data);
         setCategories(categoryRes.data);

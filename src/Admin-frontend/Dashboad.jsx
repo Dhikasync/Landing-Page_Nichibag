@@ -1,8 +1,8 @@
 // src/Admin-frontend/Dashboard.jsx
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import { Package, Trash2 } from "lucide-react";
 import Swal from 'sweetalert2';
+import { api } from "../api/client";
 
 const StatCard = ({ title, value, color }) => (
   <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md flex items-center justify-between">
@@ -35,7 +35,7 @@ const Dashboard = () => {
 
   const fetchLogs = async () => {
     try {
-      const res = await axios.get("http://127.0.0.1:5000/logs"); // ambil log dari backend
+      const res = await api.get("/logs"); // ambil log dari backend
       const data = res.data;
 
       // Hitung statistik
@@ -68,7 +68,7 @@ const Dashboard = () => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          await axios.delete("http://127.0.0.1:5000/logs/reset");
+          await api.delete("/logs/reset");
           Swal.fire(
             'Terhapus!',
             'Log aktivitas berhasil direset.',

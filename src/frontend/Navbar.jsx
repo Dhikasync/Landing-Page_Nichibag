@@ -6,6 +6,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import Logo from "../assets/logoss.png";
 import { ShoppingBag } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { userMenuItems } from "../constants/navigation";
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -13,13 +14,9 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { getTotalItems } = useCart();
+  const totalItems = getTotalItems();
 
-  const menuItems = [
-    { name: "Collection", path: "/" },
-    { name: "About", path: "/about" },
-    { name: "Service", path: "/services" },
-    { name: "Contact Us", path: "/contact" },
-  ];
+  const menuItems = userMenuItems;
 
   // Efek shadow saat di-scroll
   useEffect(() => {
@@ -72,9 +69,9 @@ const Navbar = () => {
           <div className="flex items-center gap-4">
             <Link to="/cart" className="relative p-2 text-gray-800 hover:text-red-600 transition">
               <ShoppingBag size={24} />
-              {getTotalItems() > 0 && (
+              {totalItems > 0 && (
                 <span className="absolute top-0 right-0 bg-red-600 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-white">
-                  {getTotalItems()}
+                  {totalItems}
                 </span>
               )}
             </Link>

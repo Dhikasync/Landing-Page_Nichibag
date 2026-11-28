@@ -1,15 +1,30 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 
-const CartContext = createContext();
+const CartContext = createContext(null);
 
-export const useCart = () => useContext(CartContext);
+// Hook ini sengaja tinggal bersama provider agar context tetap satu sumber.
+// eslint-disable-next-line react-refresh/only-export-components
+export const useCart = () => {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error("useCart harus dipakai di dalam <CartProvider>.");
+  }
+  return context;
+};
+
+const readStoredCart = () => {
+  try {
+    const savedCart = localStorage.getItem('nichibag_cart');
+    const parsed = savedCart ? JSON.parse(savedCart) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
 
 export const CartProvider = ({ children }) => {
   // Ambil data dari LocalStorage saat awal load
-  const [cart, setCart] = useState(() => {
-    const savedCart = localStorage.getItem('nichibag_cart');
-    return savedCart ? JSON.parse(savedCart) : [];
-  });
+  const [cart, setCart] = useState(readStoredCart);
 
   // Simpan ke LocalStorage setiap kali cart berubah
   useEffect(() => {

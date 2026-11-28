@@ -4,8 +4,9 @@ import { useCart } from "../context/CartContext";
 // Pastikan MessageCircle diimport untuk ikon WhatsApp
 import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft, MessageCircle } from "lucide-react"; 
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import Swal from "sweetalert2";
+import { resolveImageUrl } from "../api/client";
 
 const CartPage = () => {
   const { cart, removeFromCart, updateQuantity, getTotalPrice } = useCart();
@@ -96,17 +97,17 @@ const CartPage = () => {
           {/* List Produk */}
           <div className="flex-1 space-y-4">
             {cart.map((item) => (
-              <motion.div
+              <Motion.div
                 key={`${item._id}-${item.selectedColor?.name}`}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex gap-4 items-center"
               >
                 <img
-                  src={`http://127.0.0.1:5000${
+                  src={resolveImageUrl(
                     item.selectedColor?.imageUrls?.[0] ||
-                    item.colors?.[0]?.imageUrls?.[0]
-                  }`}
+                      item.colors?.[0]?.imageUrls?.[0]
+                  )}
                   alt={item.name}
                   className="w-20 h-20 object-cover rounded-lg border border-gray-200"
                 />
@@ -163,7 +164,7 @@ const CartPage = () => {
                     </button>
                   </div>
                 </div>
-              </motion.div>
+              </Motion.div>
             ))}
           </div>
           

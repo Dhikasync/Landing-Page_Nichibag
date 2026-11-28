@@ -7,16 +7,18 @@ import {
   deleteProduct
 } from '../controller/ProductController.js'; // Pastikan path ini benar
 import Product from '../models/Product.js';
+import { testingOnly } from '../middleware/testingOnly.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
 router.get('/', getAllProducts);       // GET /products
-router.post('/', createProduct);      // POST /products
-router.get('/:id', getProductById);   // GET /products/123
-router.put('/:id', updateProduct);    // PUT /products/123
-router.delete('/:id', deleteProduct); // DELETE /products/123
+router.post('/', requireAuth, createProduct);      // POST /products
+router.get('/:id', getProductById);                // GET /products/123
+router.put('/:id', requireAuth, updateProduct);    // PUT /products/123
+router.delete('/:id', requireAuth, deleteProduct); // DELETE /products/123
 
-router.post('/testing/reset', async (req, res) => {
+router.post('/testing/reset', testingOnly, async (req, res) => {
   try {
     await Product.deleteMany({});
     console.log('✅ Data produk berhasil direset untuk testing.');
@@ -27,7 +29,7 @@ router.post('/testing/reset', async (req, res) => {
   }
 });
 
-router.get('/fix/reset-indexes', async (req, res) => {
+router.get('/fix/reset-indexes', testingOnly, async (req, res) => {
   try {
     // 1. Ambil collection langsung dari Mongoose
     const collection = Product.collection;

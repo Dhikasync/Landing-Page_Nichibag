@@ -1,8 +1,8 @@
 // src/frontend/about.jsx
 
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import { motion as Motion } from "framer-motion";
+import { api, resolveImageUrl } from "../api/client";
 
 // --- Import Assets ---
 import Gambar from "../assets/produk.png";
@@ -77,8 +77,8 @@ const About = () => {
     window.scrollTo({ top: 0, behavior: 'instant' }); // Gunakan 'instant' agar tidak ada flash scroll
 
     // 2. Fetch Data dari API
-    axios
-      .get("http://127.0.0.1:5000/api/about")
+    api
+      .get("/api/about")
       .then((res) => {
         if (res.data) setAboutData(res.data);
       })
@@ -143,7 +143,7 @@ const About = () => {
               <img
                 src={
                   aboutData.imageUrl
-                    ? `http://127.0.0.1:5000${aboutData.imageUrl}`
+                    ? resolveImageUrl(aboutData.imageUrl)
                     : Gambar
                 }
                 alt="Tentang Kami"

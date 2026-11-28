@@ -1,13 +1,11 @@
 import express from 'express';
 import User from '../models/User.js';
+import { signToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // 🔐 Login Route
 router.post('/login', async (req, res) => {
-  // Baris Untuk Debugging
-  console.log("Request Body yang diterima server:", req.body);
-
   const { username, password } = req.body;
 
   // 1. Validasi input
@@ -16,28 +14,25 @@ router.post('/login', async (req, res) => {
   }
 
   try {
-    // 2. Cek ke database: apakah user 'admin' ada?
-    const user = await User.findOne({ username: 'admin' });
+    // 2. Cari user berdasarkan username yang dikirim
+    const user = await User.findOne({ username: username.trim() });
 
-    // 3. Jika tidak ada user 'admin' di database → ditolak
+    // 3. Username tidak ada / password salah → pesan yang sama agar tidak
+    //    membocorkan username mana yang terdaftar.
     if (!user) {
-      return res.status(401).json({ message: "Login gagal: admin belum terdaftar di sistem" });
-    }
-
-    // 4. Cek apakah yang login benar-benar 'admin'
-    if (username !== 'admin') {
       return res.status(401).json({ message: "Username atau password salah" });
     }
 
-    // 5. Cek password (dibandingkan dengan hash di database)
+    // 4. Cek password (dibandingkan dengan hash di database)
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       return res.status(401).json({ message: "Username atau password salah" });
     }
 
-    // 6. ✅ Login berhasil
+    // 5. ✅ Login berhasil — terbitkan token untuk endpoint admin
     res.status(200).json({
       message: "Login berhasil",
+      token: signToken(user),
       user: { id: user._id, username: user.username }
     });
 

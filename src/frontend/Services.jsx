@@ -1,13 +1,13 @@
 // src/frontend/Services.jsx
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import { motion as Motion } from "framer-motion";
 import Button from "../components/ButtonServices.jsx";
 import Layananjadi from "../assets/layanansiappakai.png";
 import LayananCustom from "../assets/layanancustompackaging.png";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
+import { api, resolveImageUrl } from "../api/client";
 
 // Varian animasi yang konsisten
 const fadeInUp = {
@@ -48,12 +48,11 @@ const Services = () => {
     whatsappUrl: "",
     googleMapsUrl: "",
   });
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await axios.get("http://127.0.0.1:5000/api/service");
+        const res = await api.get("/api/service");
         if (res.data && typeof res.data === "object") {
           setPageData(res.data);
         } else {
@@ -64,12 +63,22 @@ const Services = () => {
         }
       } catch (error) {
         console.error("Gagal memuat data halaman layanan:", error);
-      } finally {
-        setLoading(false);
       }
     };
     fetchData();
   }, []);
+
+  // Gunakan kartu yang dikelola admin bila sudah diisi, jika belum pakai data statis.
+  const adminCards = Array.isArray(pageData.cards) ? pageData.cards : [];
+  const hasAdminCards = adminCards.some((card) => card?.title);
+  const displayCards = hasAdminCards
+    ? adminCards.map((card, i) => ({
+        icon: servicesData[i]?.icon,
+        title: card.title || servicesData[i]?.title,
+        desc: card.description || servicesData[i]?.desc,
+        imageUrl: card.imageUrl,
+      }))
+    : servicesData;
 
   return (
     <div className="bg-white text-black">
@@ -118,10 +127,9 @@ const Services = () => {
           </p>
         </div>
         <div className="grid md:grid-cols-3 gap-8">
-          {/* PERBAIKAN: Menggunakan variabel 'servicesData' yang sudah didefinisikan */}
-          {servicesData.map((s, i) => (
+          {displayCards.map((s, i) => (
             <Motion.div
-              key={s.title}
+              key={s.title || i}
               custom={i}
               initial="hidden"
               whileInView="visible"
@@ -129,7 +137,15 @@ const Services = () => {
               variants={fadeInUp}
               className="border rounded-xl p-6 shadow-sm hover:shadow-md transition duration-300 bg-[#f8d7d0] text-red-700"
             >
-              <div className="text-3xl mb-4">{s.icon}</div>
+              {s.imageUrl ? (
+                <img
+                  src={resolveImageUrl(s.imageUrl)}
+                  alt={s.title || "Layanan"}
+                  className="w-full h-40 object-cover rounded-lg mb-4"
+                />
+              ) : (
+                <div className="text-3xl mb-4">{s.icon}</div>
+              )}
               <h3 className="text-xl font-semibold mb-2">{s.title}</h3>
               <p>{s.desc}</p>
             </Motion.div>
@@ -207,7 +223,7 @@ const Services = () => {
               dan biarkan kami membantu menciptakan pengalaman yang berkesan.
             </p>
             <a
-              href={pageData.whatsappUrl}
+              href={pageData.whatsappUrl || "https://wa.me/6287788261298"}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-3 bg-green-500 text-white font-bold py-3 px-8 rounded-full hover:bg-green-600 transition-all duration-300 transform hover:scale-105 shadow-lg"

@@ -1,13 +1,15 @@
 import express from 'express';
 import { getServiceData, updateServiceData } from '../controller/serviceController.js';
 import Service from '../models/Service.js';
+import { testingOnly } from '../middleware/testingOnly.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
 router.get('/', getServiceData);
-router.put('/', updateServiceData);
+router.put('/', requireAuth, updateServiceData);
 
-router.post('/testing/reset', async (req, res) => {
+router.post('/testing/reset', testingOnly, async (req, res) => {
   try {
     await Service.deleteMany({});
 

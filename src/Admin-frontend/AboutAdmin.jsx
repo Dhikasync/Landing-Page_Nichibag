@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import { Upload, Trash2, Image as ImageIcon } from "lucide-react";
 import Swal from 'sweetalert2';
+import { api, resolveImageUrl } from "../api/client";
 
 const AboutAdmin = () => {
   const [file, setFile] = useState(null);
@@ -11,13 +11,12 @@ const AboutAdmin = () => {
   // Mengambil data yang ada dari server
   const fetchAboutData = () => {
     // PERBAIKAN: Gunakan 127.0.0.1
-    axios.get("http://127.0.0.1:5000/api/about")
+    api.get("/api/about")
       .then(res => {
         const data = res.data || { imageUrl: '', buttonUrl: '' };
         setAboutData(data);
         if (data.imageUrl) {
-          // PERBAIKAN: Gunakan 127.0.0.1 untuk preview gambar
-          setPreview(`http://127.0.0.1:5000${data.imageUrl}`);
+          setPreview(resolveImageUrl(data.imageUrl));
         } else {
           setPreview(null);
         }
@@ -41,10 +40,6 @@ const AboutAdmin = () => {
     }
   };
 
-  const handleUrlChange = (e) => {
-    setAboutData({ ...aboutData, buttonUrl: e.target.value });
-  };
-
   // Fungsi untuk menghapus gambar
   const handleRemoveImage = () => {
     setFile(null);
@@ -60,8 +55,7 @@ const AboutAdmin = () => {
       const formData = new FormData();
       formData.append("images", file);
       try {
-        // PERBAIKAN: Gunakan 127.0.0.1 untuk upload
-        const uploadRes = await axios.post("http://127.0.0.1:5000/api/upload", formData);
+        const uploadRes = await api.post("/api/upload", formData);
         imageUrl = uploadRes.data.imageUrls[0];
       } catch (err) {
         console.error(err);
@@ -71,8 +65,7 @@ const AboutAdmin = () => {
     }
 
     try {
-      // PERBAIKAN: Gunakan 127.0.0.1 untuk update data
-      await axios.put("http://127.0.0.1:5000/api/about", {
+      await api.put("/api/about", {
         imageUrl,
         buttonUrl: aboutData.buttonUrl
       });

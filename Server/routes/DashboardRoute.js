@@ -1,8 +1,9 @@
 import express from "express";
 import Product from "../models/Product.js"; // sesuaikan model
+import { requireAuth } from "../middleware/auth.js";
 const router = express.Router();
 
-router.get("/stats", async (req, res) => {
+router.get("/stats", requireAuth, async (req, res) => {
   try {
     const totalCollections = await Product.countDocuments();
     const publishedCount = await Product.countDocuments({ status: "Published" });
@@ -13,7 +14,7 @@ router.get("/stats", async (req, res) => {
       stats: { totalCollections, publishedCount, draftCount },
       latestCollections,
     });
-  } catch (err) {
+  } catch {
     res.status(500).json({ message: "Gagal mengambil data dashboard" });
   }
 });

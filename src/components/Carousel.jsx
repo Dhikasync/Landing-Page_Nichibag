@@ -1,12 +1,12 @@
 // src/components/Carousel.jsx
 
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { Navigation, Pagination, Autoplay } from "swiper/modules";
+import { api, resolveImageUrl } from "../api/client";
 
 function Carousel() {
   const [slides, setSlides] = useState([]);
@@ -14,8 +14,8 @@ function Carousel() {
   useEffect(() => {
     const fetchCarouselImages = async () => {
       try {
-        const response = await axios.get("http://127.0.0.1:5000/home/carousel");
-        setSlides(response.data);
+        const response = await api.get("/home/carousel");
+        setSlides(Array.isArray(response.data) ? response.data : []);
       } catch (error) {
         console.error("Gagal mengambil gambar carousel:", error);
       }
@@ -51,11 +51,13 @@ function Carousel() {
         {slides.map((slide, index) => (
   <SwiperSlide key={slide._id || index}>
   <div
-    className="relative w-full h-full cursor-pointer"
-    onClick={() => window.open(slide.link, "_blank")}
+    className={`relative w-full h-full ${slide.link ? "cursor-pointer" : ""}`}
+    onClick={() =>
+      slide.link && window.open(slide.link, "_blank", "noopener,noreferrer")
+    }
   >
     <img
-      src={`http://127.0.0.1:5000${slide.url}`}
+      src={resolveImageUrl(slide.url)}
       alt={`Slide ${index + 1}`}
       className="w-full h-full object-cover"
     />

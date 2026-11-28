@@ -5,6 +5,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
@@ -45,7 +46,7 @@ const upload = multer({
 
 // ROUTE UTAMA
 // .array('images') -> KUNCI UTAMA AGAR COCOK DENGAN FRONTEND
-router.post('/', upload.array('images'), (req, res) => {
+router.post('/', requireAuth, upload.array('images'), (req, res) => {
     try {
         // Cek apakah ada file
         if (!req.files || req.files.length === 0) {

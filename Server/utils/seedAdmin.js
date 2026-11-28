@@ -1,18 +1,24 @@
 import User from '../models/User.js';
 
-//Login Username dan Password 
+// Login Username dan Password diambil dari environment, dengan fallback
+// khusus development agar proyek tetap mudah dijalankan.
 const seedAdmin = async () => {
   const adminData = {
-    username: 'admin',
-    password: 'admin123'
+    username: process.env.ADMIN_USERNAME || 'admin',
+    password: process.env.ADMIN_PASSWORD || 'admin123',
   };
 
-//Kondisi ketika masuk kedalam database  
+  if (!process.env.ADMIN_PASSWORD) {
+    console.warn(
+      '⚠️  ADMIN_PASSWORD belum diatur. Memakai password default development. Ganti sebelum deploy!'
+    );
+  }
+
   try {
-    const existing = await User.findOne({ username: 'admin' });
+    const existing = await User.findOne({ username: adminData.username });
     if (!existing) {
       await User.create(adminData);
-      console.log('✅ Admin user (admin/admin123) berhasil dibuat di database');
+      console.log(`✅ Admin user (${adminData.username}) berhasil dibuat di database`);
     } else {
       console.log('🟢 Admin user sudah ada di database');
     }

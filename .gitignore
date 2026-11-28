@@ -26,6 +26,9 @@ dist-ssr
 /Server/uploads
 /Server/.env
 
+# SonarQube scanner work directory
+/.scannerwork/
+
 # Playwright
 /test-results/
 /playwright-report/

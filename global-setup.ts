@@ -9,12 +9,11 @@ async function globalSetup(config: FullConfig) {
   
   const page = await browser.newPage();
 
-  console.log(`Navigating to login page at ${baseURL}Admin...`);
-  
-  // PERBAIKAN: Tambahkan opsi timeout yang lebih panjang dan ubah kondisi tunggu
+  console.log(`Navigating to login page at ${baseURL}login...`);
+
   // waitUntil: 'domcontentloaded' berarti tes lanjut segera setelah HTML dasar muncul
   try {
-    await page.goto(`${baseURL}Admin`, { 
+    await page.goto(`${baseURL}login`, { 
       waitUntil: 'domcontentloaded', 
       timeout: 60000 
     });
@@ -35,7 +34,7 @@ async function globalSetup(config: FullConfig) {
   await page.waitForSelector('text=Login Berhasil 🎉');
   
   // Tunggu URL berubah ke Dashboard (indikator paling akurat login sukses)
-  await page.waitForURL('**/Dashboard');
+  await page.waitForURL('**/dashboard');
   
   console.log('Login successful. Saving authentication state...');
 

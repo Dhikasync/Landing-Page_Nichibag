@@ -12,6 +12,15 @@ const LIMITS = {
   Category: 6,
 };
 
+// Buang field internal yang tidak boleh diubah klien.
+const sanitizeBody = (body) => {
+  const clean = { ...body };
+  ["_id", "id", "__v", "createdAt", "updatedAt", "user"].forEach(
+    (field) => delete clean[field]
+  );
+  return clean;
+};
+
 const genericGetAll = (model) => async (req, res) => {
   try {
     const items = await model.find().sort({ createdAt: -1 });
@@ -45,7 +54,7 @@ const genericAdd = (model, modelName) => async (req, res) => {
       }
     }
 
-    const newItem = new model(req.body);
+    const newItem = new model(sanitizeBody(req.body));
     await newItem.save();
     await saveLog(req.user?.username || "Admin", "create", modelName);
     res.status(201).json(newItem);
@@ -68,7 +77,10 @@ const genericUpdate = (model, modelName) => async (req, res) => {
       }
     }
 
-    const updatedItem = await model.findByIdAndUpdate(id, req.body, { new: true });
+    const updatedItem = await model.findByIdAndUpdate(id, sanitizeBody(req.body), {
+      new: true,
+      runValidators: true,
+    });
     
     if (!updatedItem) return res.status(404).json({ message: 'Item tidak ditemukan' });
 
@@ -85,8 +97,8 @@ const genericDelete = (model, modelName) => async (req, res) => {
     const deletedItem = await model.findByIdAndDelete(req.params.id);
     if (!deletedItem)
       return res.status(404).json({ message: "Item tidak ditemukan" });
-    res.status(200).json({ message: "Item berhasil dihapus" });
     await saveLog(req.user?.username || "Admin", "delete", modelName);
+    res.status(200).json({ message: "Item berhasil dihapus" });
   } catch (err) {
     await saveLog(req.user?.username || "Admin", "delete", modelName, "failed");
     res.status(500).json({ message: err.message });

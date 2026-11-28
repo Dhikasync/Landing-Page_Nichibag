@@ -1,12 +1,14 @@
 import express from 'express';
 import { getAboutData, updateAboutData } from '../controller/AboutController.js';
 import About from '../models/About.js'; 
+import { testingOnly } from '../middleware/testingOnly.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
 router.get('/', getAboutData);
-router.put('/', updateAboutData);
-router.post('/testing/reset', async (req, res) => {
+router.put('/', requireAuth, updateAboutData);
+router.post('/testing/reset', testingOnly, async (req, res) => {
   try {
     // Hapus dokumen yang ada
     await About.deleteMany({});

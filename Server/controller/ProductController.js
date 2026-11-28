@@ -34,6 +34,13 @@ export const getProductById = async (req, res) => {
 const cleanProductData = (data) => {
   const cleanData = { ...data };
 
+  // 0. Buang field yang tidak boleh diubah lewat body request.
+  //    Ini mencegah error "immutable field" dan mencegah klien memalsukan
+  //    field internal (virtual discountPrice, timestamps, dsb).
+  ["_id", "id", "__v", "createdAt", "updatedAt", "discountPrice", "user"].forEach(
+    (field) => delete cleanData[field]
+  );
+
   // 1. Handle productCode:
   // Jika string kosong ("") atau hanya spasi, HAPUS field ini dari object.
   // Ini penting agar fitur 'sparse: true' di MongoDB bekerja (mengizinkan banyak produk tanpa kode).

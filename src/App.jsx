@@ -1,8 +1,14 @@
 // src/App.jsx
 
 import React from "react";
-import { BrowserRouter as Router, Routes, Route,  } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 // Komponen Layout
 import AdminLayout from "./Admin-frontend/AdminLayout.jsx";
@@ -41,14 +47,18 @@ const App = () => {
     <Router>
       <Routes>
         {/* Halaman Login Admin (Tanpa Layout) */}
-        <Route path="/Admin" element={<LoginPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        {/* Alias lama agar tautan /Admin yang sudah beredar tetap berfungsi */}
+        <Route path="/Admin" element={<Navigate to="/login" replace />} />
+        <Route path="/Dashboard" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/kelola-Produk" element={<Navigate to="/kelola-produk" replace />} />
 
-        {/* Halaman Admin (Menggunakan AdminLayout) */}
-        <Route path="/Dashboard" element={<AdminLayout><Dashboard /></AdminLayout>} />
-        <Route path="/kelola-home" element={<AdminLayout><KelolaHome /></AdminLayout>} />
-        <Route path="/kelola-produk" element={<AdminLayout><KelolaProduk /></AdminLayout>} />
-        <Route path="/kelola-services" element={<AdminLayout><ManageServices /></AdminLayout>} />
-        <Route path="/kelola-about" element={<AdminLayout><AboutAdmin /></AdminLayout>} />
+        {/* Halaman Admin (Menggunakan AdminLayout + proteksi token) */}
+        <Route path="/dashboard" element={<ProtectedRoute><AdminLayout><Dashboard /></AdminLayout></ProtectedRoute>} />
+        <Route path="/kelola-home" element={<ProtectedRoute><AdminLayout><KelolaHome /></AdminLayout></ProtectedRoute>} />
+        <Route path="/kelola-produk" element={<ProtectedRoute><AdminLayout><KelolaProduk /></AdminLayout></ProtectedRoute>} />
+        <Route path="/kelola-services" element={<ProtectedRoute><AdminLayout><ManageServices /></AdminLayout></ProtectedRoute>} />
+        <Route path="/kelola-about" element={<ProtectedRoute><AdminLayout><AboutAdmin /></AdminLayout></ProtectedRoute>} />
 
         {/* Halaman User (Menggunakan Layout User) */}
         <Route path="/" element={<UserPages><Home /></UserPages>} />
@@ -58,6 +68,9 @@ const App = () => {
         <Route path="/katalog" element={<UserPages><Katalog /></UserPages>} />
         <Route path="/product/:id" element={<UserPages><ProductDetail /></UserPages>} />
         <Route path="/cart" element={<UserPages><CartPage /></UserPages>} />
+
+        {/* Fallback untuk URL yang tidak dikenal */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
     </CartProvider> 
