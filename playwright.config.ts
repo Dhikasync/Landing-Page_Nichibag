@@ -61,11 +61,12 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     {
-      name: 'Google Chrome', 
-      use: { 
+      name: 'Google Chrome',
+      use: {
         ...devices['Desktop Chrome'],
-        // UBAH 2: Tambahkan channel 'chrome' untuk menggunakan Google Chrome asli
-        channel: 'chrome',}
+        // CI pakai Chromium bawaan; lokal pakai Google Chrome asli.
+        channel: process.env.CI ? undefined : 'chrome',
+      }
     },
 
     // {

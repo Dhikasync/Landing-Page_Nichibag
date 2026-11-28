@@ -30,9 +30,9 @@ if (!fs.existsSync(uploadDir)){
     fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Logging query Mongoose hanya saat development agar tidak membocorkan
-// detail query di production.
-if (process.env.NODE_ENV !== 'production') {
+// Logging query Mongoose hanya saat development. Di CI/test dan production
+// log ini hanya menambah noise (dan bisa membocorkan detail query).
+if (process.env.NODE_ENV === 'development') {
   mongoose.set('debug', true);
 }
 

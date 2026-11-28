@@ -16,6 +16,16 @@ jobs:
     # Menjalankan di lingkungan Ubuntu versi terbaru
     runs-on: ubuntu-latest
 
+    # Env di level job juga diwariskan ke server yang di-spawn Playwright
+    # lewat webServer di playwright.config.ts.
+    env:
+      MONGO_URI: mongodb://127.0.0.1:27017/test_database
+      PORT: 5000
+      NODE_ENV: test
+      JWT_SECRET: ci-test-jwt-secret
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: admin123
+
     # Menyiapkan service eksternal (dalam hal ini, database MongoDB)
     services:
       mongodb:
@@ -53,10 +63,11 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
 
-      # 6. Tunggu MongoDB siap
+      # 6. Tunggu MongoDB siap. `nc` tidak selalu tersedia di runner Ubuntu
+      # terbaru, jadi pakai /dev/tcp bawaan bash.
       - name: Wait for MongoDB
         run: |
-          timeout 60 bash -c 'until nc -z localhost 27017; do sleep 1; done'
+          timeout 60 bash -c 'until (echo > /dev/tcp/127.0.0.1/27017) 2>/dev/null; do sleep 1; done'
           echo "MongoDB is ready"
 
       # 7. Debug backend setup dan test MongoDB
@@ -67,8 +78,12 @@ jobs:
           echo "=== Checking package.json ==="
           cat Server/package.json
           echo "=== Testing MongoDB connection ==="
-          nc -z localhost 27017 && echo "MongoDB is accessible" || echo "MongoDB connection failed"
-          mongosh --eval "db.runCommand('ping')" mongodb://localhost:27017/test_database || echo "MongoDB ping failed"
+          if (echo > /dev/tcp/127.0.0.1/27017) 2>/dev/null; then
+            echo "MongoDB is accessible"
+          else
+            echo "MongoDB connection failed"
+            exit 1
+          fi
 
       # 8. Start backend with proper ES Module support
       - name: Run backend in background
