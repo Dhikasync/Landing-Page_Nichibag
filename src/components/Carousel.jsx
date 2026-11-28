@@ -7,6 +7,16 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { Navigation, Pagination, Autoplay } from "swiper/modules";
 import { api, resolveImageUrl } from "../api/client";
+import { createFallbackSlides } from "../utils/fallbackSlides";
+import carousel1 from "../assets/Carousel1.png";
+import carousel2 from "../assets/Carousel2.png";
+import carousel3 from "../assets/Carousel3.png";
+
+const FALLBACK_SLIDES = createFallbackSlides([
+  carousel1,
+  carousel2,
+  carousel3,
+]);
 
 function Carousel() {
   const [slides, setSlides] = useState([]);
@@ -23,9 +33,8 @@ function Carousel() {
     fetchCarouselImages();
   }, []);
 
-  if (slides.length === 0) {
-    return <div className="w-full h-[60vh] bg-gray-200 animate-pulse"></div>;
-  }
+  // API kosong/gagal tetap tampilkan hero dari aset lokal, bukan blok abu-abu.
+  const displaySlides = slides.length > 0 ? slides : FALLBACK_SLIDES;
 
   return (
     <div className="relative w-full">
@@ -48,7 +57,7 @@ function Carousel() {
         }}
         className="w-full h-[60vh] sm:h-[450px] md:h-[550px] lg:h-[650px]"
       >
-        {slides.map((slide, index) => (
+        {displaySlides.map((slide, index) => (
   <SwiperSlide key={slide._id || index}>
   <div
     className={`relative w-full h-full ${slide.link ? "cursor-pointer" : ""}`}

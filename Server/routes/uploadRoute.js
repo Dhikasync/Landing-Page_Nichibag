@@ -7,24 +7,27 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { v2 as cloudinary } from 'cloudinary';
 import { requireAuth } from '../middleware/auth.js';
+import { getUploadMode } from '../config/env.js';
+import { ensureUploadDir } from '../utils/ensureUploadDir.js';
 
 const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Sama seperti Server/index.js: jangan mkdir di serverless.
+ensureUploadDir({ dirname: path.join(__dirname, '..'), fs });
 const uploadDir = path.join(__dirname, '../uploads');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
 
-// Production (Vercel): filesystem bersifat sementara, jadi pakai Cloudinary.
-// Development: kalau env Cloudinary belum diisi, tetap simpan ke disk lokal
-// supaya alur kerja dan tes E2E tidak berubah.
-const useCloudinary = Boolean(
-  process.env.CLOUDINARY_CLOUD_NAME &&
-  process.env.CLOUDINARY_API_KEY &&
-  process.env.CLOUDINARY_API_SECRET
-);
+// Production (Vercel): filesystem bersifat sementara, jadi wajib Cloudinary.
+// Development: fallback lokal diizinkan, tapi tidak untuk production.
+const uploadMode = getUploadMode();
+const useCloudinary = uploadMode === 'cloudinary';
+
+if (uploadMode === 'local' && process.env.NODE_ENV !== 'test') {
+  console.warn(
+    '⚠️  CLOUDINARY_* belum diisi. Upload memakai folder lokal Server/uploads (development only, tidak persisten di Vercel).'
+  );
+}
 
 if (useCloudinary) {
   cloudinary.config({
@@ -35,7 +38,7 @@ if (useCloudinary) {
   });
 }
 
-const storage = useCloudinary
+const storage = useCloudinary || uploadMode === 'unavailable'
   ? multer.memoryStorage()
   : multer.diskStorage({
       destination: (req, file, cb) => cb(null, uploadDir),
@@ -70,6 +73,13 @@ const uploadToCloudinary = (file) =>
   });
 
 router.post('/', requireAuth, upload.array('images'), async (req, res) => {
+  if (uploadMode === 'unavailable') {
+    return res.status(503).json({
+      message:
+        'Upload tidak tersedia: CLOUDINARY_* belum dikonfigurasi di production. Folder lokal tidak dipakai di Vercel.',
+    });
+  }
+
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ message: 'Tidak ada file yang diupload.' });

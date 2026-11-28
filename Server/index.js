@@ -15,6 +15,13 @@ import DashboardRoute from './routes/DashboardRoute.js';
 import KelolaRoute from './routes/KelolaRoute.js';
 import LogRoute from './routes/LogRoute.js';
 import seedAdmin from './utils/seedAdmin.js';
+import { seedContent } from './utils/seedContent.js';
+import Product from './models/Product.js';
+import Category from './models/Category.js';
+import Carousel from './models/Carousel.js';
+import FeaturedProduct from './models/FeaturedProduct.js';
+import { validateEnv, getAllowedOrigins } from './config/env.js';
+import { ensureUploadDir } from './utils/ensureUploadDir.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -24,22 +31,25 @@ const isServerless = Boolean(process.env.VERCEL);
 
 // Di serverless folder uploads tidak dipakai (Cloudinary), tapi dibuat tetap
 // ada supaya import modul tidak gagal saat development.
-const uploadDir = path.join(__dirname, 'uploads');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+// Vercel: lewati mkdir karena /var/task read-only. Upload production sudah
+// memakai Cloudinary; folder lokal hanya dipakai saat development.
+ensureUploadDir({ dirname: __dirname, fs });
 
 if (process.env.NODE_ENV === 'development') {
   mongoose.set('debug', true);
 }
 
-if (!process.env.MONGO_URI) {
-  console.error('❌ MONGO_URI belum diatur. Salin Server/.env.example ke Server/.env.');
-  if (!isServerless) process.exit(1);
+// Production/Vercel: gagal lebih awal dengan daftar nama variable yang
+// belum diisi. Tidak ada nilai secret yang ikut dicetak.
+try {
+  validateEnv();
+} catch (error) {
+  console.error(`❌ ${error.message}`);
+  process.exit(1);
 }
 
-if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
-  console.error('❌ JWT_SECRET wajib diatur di production.');
+if (!process.env.MONGO_URI) {
+  console.error('❌ MONGO_URI belum diatur. Salin Server/.env.example ke Server/.env.');
   if (!isServerless) process.exit(1);
 }
 
@@ -53,6 +63,7 @@ const connectDB = () => {
       .then(async (m) => {
         console.log('✅ Terhubung ke MongoDB');
         await seedAdmin();
+        await seedContent({ Product, Category, Carousel, FeaturedProduct });
         return m.connection;
       })
       .catch((error) => {
@@ -85,11 +96,7 @@ app.use(async (req, res, next) => {
   }
 });
 
-const allowedOrigins = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
-  : true;
-
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors({ origin: getAllowedOrigins() }));
 app.use(express.json());
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -105,9 +112,13 @@ app.use('/api/dashboard', DashboardRoute);
 app.use('/api/kelola', KelolaRoute);
 app.use('/logs', LogRoute);
 
-app.get('/', (req, res) => {
-  res.status(200).send('Backend is running');
-});
+// Health check hanya dipakai oleh Playwright/CI saat server berjalan lokal.
+// Di Vercel, "/" harus disajikan dari dist/index.html (SPA).
+if (!isServerless) {
+  app.get('/', (req, res) => {
+    res.status(200).send('Backend is running');
+  });
+}
 
 // Di Vercel, Express juga menyajikan build frontend (dist/) dan mengembalikan
 // index.html untuk routing SPA.
