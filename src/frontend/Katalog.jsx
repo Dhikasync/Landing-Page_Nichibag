@@ -180,6 +180,9 @@ const Katalog = () => {
                           {formatRupiah(product.price)}
                         </p>
                       )}
+                      <p className="text-xs text-gray-500 mt-1">
+                        Stok: {product.stock ?? 0} pcs
+                      </p>
                     </div>
                   </div>
                 </Link>

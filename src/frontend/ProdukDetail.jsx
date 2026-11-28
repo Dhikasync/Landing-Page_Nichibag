@@ -150,7 +150,7 @@ const ProductDetail = () => {
   const hasDiscount =
     product.discountPercentage > 0 && product.discountPrice != null;
 
-  const { material, weight = 0, dimensions = {}, productCode } = product;
+  const { material, weight = 0, stock = 0, dimensions = {}, productCode } = product;
 
   const hasDimensions =
     dimensions &&
@@ -303,7 +303,7 @@ const ProductDetail = () => {
                 {product.description || "Tidak ada deskripsi untuk produk ini."}
               </p>
 
-              {(material || weight > 0 || hasDimensions) && (
+              {(material || weight > 0 || stock > 0 || hasDimensions) && (
                 <>
                   <h3 className="font-bold text-red-700 mt-6">Spesifikasi:</h3>
                   <ul className="list-none p-0 space-y-2">
@@ -317,6 +317,12 @@ const ProductDetail = () => {
                       <li className="flex items-center gap-2">
                         <Weight size={16} className="text-red-600" />
                         <strong>Berat:</strong> {weight} gram
+                      </li>
+                    )}
+                    {stock > 0 && (
+                      <li className="flex items-center gap-2">
+                        <Package size={16} className="text-red-600" />
+                        <strong>Stok:</strong> {stock} pcs
                       </li>
                     )}
                     {hasDimensions && (

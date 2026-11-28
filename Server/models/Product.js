@@ -53,6 +53,11 @@ const productSchema = new mongoose.Schema(
       type: Number, 
       default: 0 
     },
+    stock: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     dimensions: {
       length: { type: Number, default: 0 },
       width: { type: Number, default: 0 },

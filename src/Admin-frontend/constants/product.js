@@ -57,6 +57,7 @@ export const createEmptyProduct = () => ({
   discountPercentage: 0,
   orderLink: "",
   weight: 0,
+  stock: 0,
   material: "",
   dimensions: { length: 0, width: 0, height: 0 },
 });

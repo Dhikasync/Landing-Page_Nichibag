@@ -1,7 +1,9 @@
 // Server/controller/ProductController.js
 
 import Product from "../models/Product.js";
+import FeaturedProduct from "../models/FeaturedProduct.js";
 import Log from "../models/LogActivity.js";
+import { removeFeaturedReferences } from "../utils/featuredCleanup.js";
 
 // Mengambil semua produk
 export const getAllProducts = async (req, res) => {
@@ -58,7 +60,7 @@ const cleanProductData = (data) => {
   }
 
   // 2. Handle Angka: Ubah string kosong "" menjadi 0 agar tidak Error Casting
-  const numberFields = ['price', 'weight', 'discountPercentage'];
+  const numberFields = ['price', 'weight', 'discountPercentage', 'stock'];
   numberFields.forEach(field => {
     if (cleanData[field] === "" || cleanData[field] === null || cleanData[field] === undefined) {
       cleanData[field] = 0;
@@ -205,6 +207,12 @@ export const deleteProduct = async (req, res) => {
       });
       return res.status(404).json({ msg: "Produk tidak ditemukan untuk dihapus." });
     }
+
+    // Bersihkan kartu Produk Terlaris yang masih mereferensikan produk ini.
+    await removeFeaturedReferences(FeaturedProduct, {
+      id: String(deleted._id),
+      name: deleted.name,
+    });
 
     await Log.create({
       user,

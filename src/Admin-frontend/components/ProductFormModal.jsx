@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, Percent, Box, Weight, Ruler } from "lucide-react";
+import { X, Percent, Box, Weight, Ruler, Package } from "lucide-react";
 import Swal from "sweetalert2";
 import { api } from "../../api/client";
 import ColorManager from "./ColorManager";
@@ -252,6 +252,31 @@ const ProductFormModal = ({ product, isEditing, onClose, onSaved }) => {
                     value={form.weight}
                     onChange={handleChange}
                     placeholder="0"
+                    className="w-full p-3 pl-10 border rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="stock"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
+                  Stok (pcs)
+                </label>
+                <div className="relative">
+                  <Package
+                    size={18}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  />
+                  <input
+                    type="number"
+                    id="stock"
+                    name="stock"
+                    value={form.stock}
+                    onChange={handleChange}
+                    placeholder="0"
+                    min="0"
                     className="w-full p-3 pl-10 border rounded-lg"
                   />
                 </div>
