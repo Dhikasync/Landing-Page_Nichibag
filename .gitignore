@@ -26,6 +26,9 @@ dist-ssr
 /Server/uploads
 /Server/.env
 
+# Isi template ini dengan nilai asli → jangan pernah di-commit
+/vercel.env.import
+
 # SonarQube scanner work directory
 /.scannerwork/
 
