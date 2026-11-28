@@ -42,7 +42,7 @@ test.describe('Admin dapat mengelola Kategori Unggulan', () => {
     // LANGKAH 4: Tunggu preview muncul
     // Karena tidak ada upload manual, kita langsung menunggu teks konfirmasi muncul
     // Pastikan logic di KelolaHome.jsx sudah diperbaiki agar preview muncul untuk kategori
-    await expect(page.locator('text=Siap ditampilkan')).toBeVisible({ timeout: 10000 });
+    await expect(section.locator('text=Siap ditampilkan').first()).toBeVisible({ timeout: 10000 });
     
     // LANGKAH 5: Klik tombol Simpan
     const saveButton = section.locator('button').filter({ hasText: /Simpan/ });

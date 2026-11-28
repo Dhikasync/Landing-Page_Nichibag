@@ -49,9 +49,12 @@ const App = () => {
         {/* Halaman Login Admin (Tanpa Layout) */}
         <Route path="/login" element={<LoginPage />} />
         {/* Alias lama agar tautan /Admin yang sudah beredar tetap berfungsi */}
-        <Route path="/Admin" element={<Navigate to="/login" replace />} />
-        <Route path="/Dashboard" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/kelola-Produk" element={<Navigate to="/kelola-produk" replace />} />
+        {/* caseSensitive penting: React Router mencocokkan path secara
+            case-insensitive, sehingga alias huruf kapital jika tanpa ini akan
+            menangkap rute lowercase dan memicu loop redirect. */}
+        <Route path="/Admin" caseSensitive element={<Navigate to="/login" replace />} />
+        <Route path="/Dashboard" caseSensitive element={<Navigate to="/dashboard" replace />} />
+        <Route path="/kelola-Produk" caseSensitive element={<Navigate to="/kelola-produk" replace />} />
 
         {/* Halaman Admin (Menggunakan AdminLayout + proteksi token) */}
         <Route path="/dashboard" element={<ProtectedRoute><AdminLayout><Dashboard /></AdminLayout></ProtectedRoute>} />

@@ -7,11 +7,11 @@ const UserSchema = new mongoose.Schema({
   password: { type: String, required: true }
 });
 
-// Hash password sebelum simpan
-UserSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+// Hash password sebelum simpan. Mongoose 9 memakai hook async tanpa callback
+// `next`; memanggil next() di sini akan melempar "next is not a function".
+UserSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 });
 
 // Method untuk cek password

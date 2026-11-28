@@ -50,7 +50,7 @@ test.describe('Admin dapat Gambar Carousel di Halaman Utama', () => {
     await page.getByRole('button', { name: 'Logout' }).click();
     await expect(page.getByText('Anda akan keluar dari sesi admin.')).toBeVisible();
     await page.getByRole('button', { name: 'Ya, logout!' }).click();
-    await expect(page).toHaveURL(/.*Admin/);
+    await expect(page).toHaveURL(/.*login/i);
     await expect(page.getByRole('heading', { name: 'Login' })).toBeVisible();
   });
 });
