@@ -63,6 +63,13 @@ db.once("open", async () => {
   console.log("✅ Berhasil terhubung ke database MongoDB.");
   console.log("==============================================");
   await seedAdmin();
+
+  // Baru terima request setelah DB siap dan admin ter-seed. Tanpa ini,
+  // Playwright bisa menjalankan global setup (login) sebelum user admin
+  // dibuat, sehingga CI gagal secara acak.
+  app.listen(PORT, '0.0.0.0', () =>
+    console.log(`🚀 Server berjalan di port ${PORT}`)
+  );
 });
 
 // Izinkan origin frontend yang dikonfigurasi; fallback ke semua origin
@@ -95,7 +102,5 @@ app.get('/', (req, res) => {
   res.status(200).send('Backend is running');
 });
 
-// ============================================================
-// 3. FIX: Binding ke '0.0.0.0' agar bisa diakses via 127.0.0.1
-// ============================================================
-app.listen(PORT, '0.0.0.0', () => console.log(`🚀 Server berjalan di port ${PORT}`));
+// CATATAN: app.listen dipanggil dari handler db.once("open") di atas,
+// supaya health check hanya sukses setelah database dan seed siap.
