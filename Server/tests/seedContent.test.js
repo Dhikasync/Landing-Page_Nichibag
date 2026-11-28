@@ -12,6 +12,11 @@ const fakeModel = (key) => {
       docs.push(doc);
       return doc;
     },
+    updateOne: async (filter, update) => {
+      const doc = docs.find((item) => item[key] === filter[key]);
+      if (doc) Object.assign(doc, update.$set);
+      return { modifiedCount: doc ? 1 : 0 };
+    },
   };
 };
 
@@ -71,6 +76,16 @@ test('seedContent mengisi Produk Terlaris dari produk yang sudah ada', async () 
     assert.equal(item.price, product.price);
     assert.match(item.url, /^\/seed\//);
   }
+});
+
+test('seedContent menambal stok produk lama yang masih 0', async () => {
+  const m = models();
+  m.Product.docs.push({ productCode: 'NB-SEED-001', name: 'Lama', stock: 0 });
+
+  await seedContent({ ...m, logger: silentLogger });
+
+  assert.equal(m.Product.docs[0].stock, 24);
+  assert.equal(m.Product.docs.length, SEED_COUNTS.Product);
 });
 
 test('seedContent memakai URL gambar lokal yang stabil', async () => {

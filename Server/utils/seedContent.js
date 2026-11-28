@@ -83,6 +83,14 @@ const seedOne = async (Model, label, key, doc, logger) => {
   try {
     const existing = await Model.findOne({ [key]: doc[key] });
     if (existing) {
+      // Produk seed lama dibuat sebelum field `stock` ada. Tambal nilainya
+      // supaya stok tidak tampil 0 di katalog setelah deploy.
+      if (doc.stock > 0 && !existing.stock && Model.updateOne) {
+        await Model.updateOne(
+          { [key]: doc[key] },
+          { $set: { stock: doc.stock } }
+        );
+      }
       logger.log(`🟢 ${label} "${doc[key]}" sudah ada`);
       return false;
     }
