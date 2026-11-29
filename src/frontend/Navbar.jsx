@@ -81,7 +81,12 @@ const Navbar = () => {
             >
                 Shop Now
             </button>
-            <button onClick={() => setIsMobileMenuOpen(true)} className="md:hidden p-2">
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="md:hidden p-2"
+              aria-label="Buka menu"
+              aria-expanded={isMobileMenuOpen}
+            >
               <Menu size={28} className="text-gray-800" />
             </button>
           </div>
@@ -95,23 +100,36 @@ const Navbar = () => {
         }`}
         onClick={() => setIsMobileMenuOpen(false)}
       >
-        <div
+        <nav
+          aria-label="Menu mobile"
+          aria-hidden={!isMobileMenuOpen}
           className={`fixed top-0 right-0 h-full w-2/3 max-w-sm bg-white shadow-xl transform transition-transform duration-300 ${
-            isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
+            isMobileMenuOpen
+              ? "translate-x-0 visible"
+              : "translate-x-full invisible"
           }`}
           onClick={(e) => e.stopPropagation()} // Mencegah menu tertutup saat diklik di dalam area menu
         >
           <div className="p-6">
             <div className="flex justify-between items-center mb-8">
                 <img src={Logo} alt="Nichibag" className="h-12 w-auto" />
-                <button onClick={() => setIsMobileMenuOpen(false)} className="p-2">
+                <button
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="p-2"
+                  aria-label="Tutup menu"
+                >
                     <X size={28} className="text-gray-800" />
                 </button>
             </div>
             <ul className="flex flex-col space-y-6 text-xl">
               {menuItems.map((item) => (
                 <li key={item.name}>
-                  <Link to={item.path} className="font-semibold text-gray-800 hover:text-red-800">{item.name}</Link>
+                  <Link
+                    to={item.path}
+                    className="flex min-h-[44px] items-center font-semibold text-gray-800 hover:text-red-800"
+                  >
+                    {item.name}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -122,7 +140,7 @@ const Navbar = () => {
                 Shop Now
             </button>
           </div>
-        </div>
+        </nav>
       </div>
     </>
   );

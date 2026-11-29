@@ -11,15 +11,16 @@ import HeroSection from "../components/HeroSection";
 import { api, resolveImageUrl } from "../api/client";
 import { formatRupiah } from "../utils/format";
 import { fadeInUp } from "../constants/motion";
+import { useIsMobile } from "../hooks/useIsMobile";
 
 // --- KOMPONEN PRODUK TERLARIS ---
-const Product = ({ products }) => {
+const Product = ({ products, isMobile }) => {
   return (
     <section>
       <div className="mx-auto max-w-screen-xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <Motion.header
           className="text-center"
-          initial="hidden"
+          initial={isMobile ? false : "hidden"}
           whileInView="visible"
           viewport={{ once: true, amount: 0.5 }}
           variants={fadeInUp}
@@ -37,7 +38,7 @@ const Product = ({ products }) => {
             <Motion.li
               key={product._id}
               className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 transition-shadow duration-300 hover:shadow-lg"
-              initial="hidden"
+              initial={isMobile ? false : "hidden"}
               whileInView="visible"
               viewport={{ once: true, amount: 0.3 }}
               variants={fadeInUp}
@@ -91,7 +92,7 @@ const Product = ({ products }) => {
 
         <Motion.div
           className="mt-6 flex justify-center"
-          initial="hidden"
+          initial={isMobile ? false : "hidden"}
           whileInView="visible"
           viewport={{ once: true, amount: 0.5 }}
           variants={fadeInUp}
@@ -104,13 +105,13 @@ const Product = ({ products }) => {
 };
 
 // --- KOMPONEN KATEGORI UNGGULAN ---
-const Category = ({ categories }) => {
+const Category = ({ categories, isMobile }) => {
   return (
     <section>
       <div className="mx-auto max-w-screen-xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <Motion.header
           className="text-center"
-          initial="hidden"
+          initial={isMobile ? false : "hidden"}
           whileInView="visible"
           viewport={{ once: true, amount: 0.5 }}
           variants={fadeInUp}
@@ -128,7 +129,7 @@ const Category = ({ categories }) => {
             <Motion.li
               key={category._id}
               className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 transition-shadow duration-300 hover:shadow-lg"
-              initial="hidden"
+              initial={isMobile ? false : "hidden"}
               whileInView="visible"
               viewport={{ once: true, amount: 0.3 }}
               variants={fadeInUp}
@@ -159,6 +160,7 @@ const Category = ({ categories }) => {
 
 // --- HALAMAN UTAMA (MAIN HOME) ---
 const Home = () => {
+  const isMobile = useIsMobile();
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [categories, setCategories] = useState([]);
 
@@ -185,7 +187,7 @@ const Home = () => {
 
       {/* Produk Terlaris Section */}
       <div className="px-0 sm:px-8 py-8 sm:py-16">
-        <Product products={featuredProducts} />
+        <Product products={featuredProducts} isMobile={isMobile} />
       </div>
 
       {/* Hero Section */}
@@ -195,7 +197,7 @@ const Home = () => {
 
       {/* Kategori Unggulan Section */}
       <div className="px-0 sm:px-8 py-8 pb-16">
-        <Category categories={categories} />
+        <Category categories={categories} isMobile={isMobile} />
       </div>
     </div>
   );

@@ -7,11 +7,11 @@
  * Aman dijalankan ulang saat cold start serverless.
  */
 
-const CATEGORY_FALLBACK = {
-  'Paper bag': '/seed/hero1.png',
-  'Gift box': '/seed/hero2.png',
-  Ribbon: '/seed/hero3.png',
-};
+import { SEED_CATEGORIES, SEED_PRODUCTS } from './seedContent.js';
+
+const CATEGORY_FALLBACK = Object.fromEntries(
+  SEED_CATEGORIES.map((category) => [category.nama, category.url])
+);
 
 const newer = (a, b) =>
   new Date(a.createdAt || 0).getTime() > new Date(b.createdAt || 0).getTime();
@@ -54,6 +54,17 @@ export const repairHomeContent = async ({
     if (toDelete.size > 0) {
       await FeaturedProduct.deleteMany({ _id: { $in: [...toDelete] } });
       logger.log(`🧹 Featured duplikat/orphan dibersihkan: ${toDelete.size}`);
+    }
+
+    // Perbaiki gambar yang dulu tertukar: Paper bag memakai gift box, dst.
+    for (const seed of SEED_PRODUCTS) {
+      const url = seed.colors[0]?.imageUrls?.[0];
+      if (!url) continue;
+      await Product.updateMany(
+        { productCode: seed.productCode },
+        { $set: { 'colors.0.imageUrls.0': url } }
+      );
+      await FeaturedProduct.updateMany({ nama: seed.name }, { $set: { url } });
     }
 
     for (const item of newestByNama.values()) {

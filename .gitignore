@@ -32,6 +32,9 @@ dist-ssr
 # SonarQube scanner work directory
 /.scannerwork/
 
+# Screenshot verifikasi lokal
+/mobile-home*.png
+
 # Playwright
 /test-results/
 /playwright-report/

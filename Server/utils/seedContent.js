@@ -3,7 +3,17 @@
  * Model disuntikkan agar bisa diuji tanpa MongoDB.
  */
 
-const IMG = ['/seed/hero1.png', '/seed/hero2.png', '/seed/hero3.png'];
+const IMG = {
+  'Paper bag': '/seed/paperbag.png',
+  'Gift box': '/seed/giftbox.png',
+  Ribbon: '/seed/ribbon.png',
+};
+
+const CAROUSEL_IMG = [
+  '/seed/hero1.png',
+  '/seed/hero2.png',
+  '/seed/hero3.png',
+];
 
 export const SEED_COUNTS = {
   Product: 3,
@@ -20,7 +30,7 @@ export const SEED_PRODUCTS = [
     price: 75000,
     category: 'Paper bag',
     discountPercentage: 0,
-    colors: [{ name: 'Coklat', hex: '#845427', imageUrls: [IMG[0]] }],
+    colors: [{ name: 'Coklat', hex: '#845427', imageUrls: [IMG['Paper bag']] }],
     orderLink: '',
     weight: 120,
     stock: 24,
@@ -34,7 +44,7 @@ export const SEED_PRODUCTS = [
     price: 95000,
     category: 'Gift box',
     discountPercentage: 0,
-    colors: [{ name: 'Merah', hex: '#ef4444', imageUrls: [IMG[1]] }],
+    colors: [{ name: 'Merah', hex: '#ef4444', imageUrls: [IMG['Gift box']] }],
     orderLink: '',
     weight: 250,
     stock: 15,
@@ -48,7 +58,7 @@ export const SEED_PRODUCTS = [
     price: 25000,
     category: 'Ribbon',
     discountPercentage: 0,
-    colors: [{ name: 'Pink', hex: '#ec4899', imageUrls: [IMG[2]] }],
+    colors: [{ name: 'Pink', hex: '#ec4899', imageUrls: [IMG.Ribbon] }],
     orderLink: '',
     weight: 20,
     stock: 40,
@@ -69,15 +79,15 @@ export const SEED_FEATURED = SEED_PRODUCTS.map((product) => ({
 }));
 
 export const SEED_CATEGORIES = [
-  { nama: 'Paper bag', url: IMG[0], link: '/katalog?category=Paper%20bag' },
-  { nama: 'Gift box', url: IMG[1], link: '/katalog?category=Gift%20box' },
-  { nama: 'Ribbon', url: IMG[2], link: '/katalog?category=Ribbon' },
+  { nama: 'Paper bag', url: IMG['Paper bag'], link: '/katalog?category=Paper%20bag' },
+  { nama: 'Gift box', url: IMG['Gift box'], link: '/katalog?category=Gift%20box' },
+  { nama: 'Ribbon', url: IMG.Ribbon, link: '/katalog?category=Ribbon' },
 ];
 
 export const SEED_CAROUSELS = [
-  { nama: 'Koleksi Paper Bag', url: IMG[0], link: '/katalog?category=Paper%20bag' },
-  { nama: 'Gift Box Series', url: IMG[1], link: '/katalog?category=Gift%20box' },
-  { nama: 'Ribbon & Dekorasi', url: IMG[2], link: '/katalog?category=Ribbon' },
+  { nama: 'Koleksi Paper Bag', url: CAROUSEL_IMG[0], link: '/katalog?category=Paper%20bag' },
+  { nama: 'Gift Box Series', url: CAROUSEL_IMG[1], link: '/katalog?category=Gift%20box' },
+  { nama: 'Ribbon & Dekorasi', url: CAROUSEL_IMG[2], link: '/katalog?category=Ribbon' },
 ];
 
 const seedOne = async (Model, label, key, doc, logger) => {

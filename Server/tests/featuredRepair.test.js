@@ -25,7 +25,10 @@ const featuredModel = (docs) => ({
   },
 });
 
-const productModel = (docs) => ({ find: async () => docs });
+const productModel = (docs) => ({
+  find: async () => docs,
+  updateMany: async () => ({ modifiedCount: 0 }),
+});
 
 const categoryModel = (docs) => ({
   docs,
@@ -111,8 +114,38 @@ test('repairHomeContent mengganti URL /uploads/ kategori dengan aset lokal', asy
     logger: silent,
   });
 
-  assert.equal(categories.docs[0].url, '/seed/hero1.png');
-  assert.equal(categories.docs[1].url, '/seed/hero2.png');
+  assert.equal(categories.docs[0].url, '/seed/paperbag.png');
+  assert.equal(categories.docs[1].url, '/seed/giftbox.png');
+});
+
+test('repairHomeContent memperbaiki gambar produk dan featured yang tertukar', async () => {
+  const updates = [];
+  const products = productModel([]);
+  products.updateMany = async (filter, update) => {
+    updates.push({ model: 'Product', filter, update });
+    return { modifiedCount: 1 };
+  };
+  const featured = featuredModel([]);
+  featured.updateMany = async (filter, update) => {
+    updates.push({ model: 'FeaturedProduct', filter, update });
+    return { modifiedCount: 1 };
+  };
+
+  await repairHomeContent({
+    FeaturedProduct: featured,
+    Product: products,
+    Category: categoryModel([]),
+    logger: silent,
+  });
+
+  const productImage = updates.find(
+    (item) => item.model === 'Product' && item.filter.productCode === 'NB-SEED-001'
+  );
+  assert.equal(productImage.update.$set['colors.0.imageUrls.0'], '/seed/paperbag.png');
+  const featuredImage = updates.find(
+    (item) => item.model === 'FeaturedProduct' && item.filter.nama === 'Paper Bag Kraft Premium'
+  );
+  assert.equal(featuredImage.update.$set.url, '/seed/paperbag.png');
 });
 
 test('repairHomeContent menambal stok featured dari produk', async () => {
