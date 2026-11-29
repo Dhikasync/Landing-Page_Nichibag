@@ -37,6 +37,7 @@ const categoryModel = (docs) => ({
     let modified = 0;
     for (const doc of docs) {
       if (filter.nama && doc.nama !== filter.nama) continue;
+      if (filter.url?.$regex && !(doc.url || '').startsWith('/uploads/')) continue;
       Object.assign(doc, update.$set);
       modified += 1;
     }

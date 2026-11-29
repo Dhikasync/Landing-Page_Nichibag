@@ -79,7 +79,7 @@ export const repairHomeContent = async ({
     let repairedCategories = 0;
     for (const [nama, url] of Object.entries(CATEGORY_FALLBACK)) {
       const result = await Category.updateMany(
-        { nama, url: { $regex: '^/uploads/' } },
+        { nama },
         { $set: { url } }
       );
       repairedCategories += result?.modifiedCount || 0;
