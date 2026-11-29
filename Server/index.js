@@ -65,7 +65,12 @@ const connectDB = () => {
         console.log('✅ Terhubung ke MongoDB');
         await seedAdmin();
         await seedContent({ Product, Category, Carousel, FeaturedProduct });
-        await repairHomeContent({ FeaturedProduct, Product, Category });
+        await repairHomeContent({
+          FeaturedProduct,
+          Product,
+          Category,
+          Carousel,
+        });
         return m.connection;
       })
       .catch((error) => {

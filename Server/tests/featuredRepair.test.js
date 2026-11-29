@@ -41,6 +41,19 @@ const categoryModel = (docs) => ({
   },
 });
 
+const carouselModel = (docs) => ({
+  docs,
+  updateMany: async (filter, update) => {
+    let modified = 0;
+    for (const doc of docs) {
+      if (filter.url?.$regex && !(doc.url || '').startsWith('/uploads/')) continue;
+      Object.assign(doc, update.$set);
+      modified += 1;
+    }
+    return { modifiedCount: modified };
+  },
+});
+
 const silent = { log() {}, warn() {}, error() {} };
 
 const seedDocs = () => [
@@ -117,6 +130,22 @@ test('repairHomeContent menambal stok featured dari produk', async () => {
   });
 
   assert.equal(featured.docs[0].stock, 40);
+});
+
+test('repairHomeContent mengganti URL /uploads/ carousel dengan aset lokal', async () => {
+  const carousels = carouselModel([
+    { url: '/uploads/1770569151339-508470199.jpg', link: 'https://gemini.google.com/app' },
+  ]);
+
+  await repairHomeContent({
+    FeaturedProduct: featuredModel([]),
+    Product: productModel([]),
+    Category: categoryModel([]),
+    Carousel: carousels,
+    logger: silent,
+  });
+
+  assert.equal(carousels.docs[0].url, '/seed/hero1.png');
 });
 
 test('repairHomeContent idempotent bila dijalankan dua kali', async () => {

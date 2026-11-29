@@ -20,6 +20,7 @@ export const repairHomeContent = async ({
   FeaturedProduct,
   Product,
   Category,
+  Carousel,
   logger = console,
 }) => {
   try {
@@ -74,6 +75,16 @@ export const repairHomeContent = async ({
     }
     if (repairedCategories > 0) {
       logger.log(`🖼️  Gambar kategori diperbaiki: ${repairedCategories}`);
+    }
+
+    if (Carousel) {
+      const result = await Carousel.updateMany(
+        { url: { $regex: '^/uploads/' } },
+        { $set: { url: '/seed/hero1.png' } }
+      );
+      if (result?.modifiedCount > 0) {
+        logger.log(`🖼️  Gambar carousel diperbaiki: ${result.modifiedCount}`);
+      }
     }
 
     return { deletedFeatured: toDelete.size, repairedCategories };

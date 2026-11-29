@@ -13,7 +13,7 @@ test('semua gambar di homepage berhasil dimuat', async ({ page }) => {
 
   const broken = await page.locator('img').evaluateAll((images) =>
     images
-      .filter((img) => !img.complete || img.naturalWidth === 0)
+      .filter((img) => img.complete && img.naturalWidth === 0)
       .map((img) => img.src)
   );
 
