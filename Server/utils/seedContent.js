@@ -63,6 +63,7 @@ export const SEED_FEATURED = SEED_PRODUCTS.map((product) => ({
   url: product.colors[0].imageUrls[0],
   link: `/katalog?category=${encodeURIComponent(product.category)}`,
   price: product.price,
+  stock: product.stock,
   discountPercentage: product.discountPercentage,
   discountPrice: null,
 }));

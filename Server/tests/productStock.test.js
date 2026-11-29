@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import Product from '../models/Product.js';
-import { SEED_PRODUCTS } from '../utils/seedContent.js';
+import FeaturedProduct from '../models/FeaturedProduct.js';
+import { SEED_PRODUCTS, SEED_FEATURED } from '../utils/seedContent.js';
 
 test('setiap produk seed punya stok angka', () => {
   assert.equal(SEED_PRODUCTS.length, 3);
@@ -10,6 +11,20 @@ test('setiap produk seed punya stok angka', () => {
     assert.equal(typeof product.stock, 'number');
     assert.ok(product.stock >= 0);
   }
+});
+
+test('featured seed membawa stok dari produk yang sama', () => {
+  assert.equal(SEED_FEATURED.length, 3);
+  for (const featured of SEED_FEATURED) {
+    const product = SEED_PRODUCTS.find((item) => item.name === featured.nama);
+    assert.ok(product, `Produk "${featured.nama}" harus ada`);
+    assert.equal(featured.stock, product.stock);
+  }
+});
+
+test('schema FeaturedProduct menyimpan stok untuk kartu home', () => {
+  const doc = new FeaturedProduct(SEED_FEATURED[0]).toObject();
+  assert.equal(doc.stock, SEED_FEATURED[0].stock);
 });
 
 test('schema Product menyimpan stok dan default 0', () => {

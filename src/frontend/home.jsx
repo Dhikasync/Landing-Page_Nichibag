@@ -79,6 +79,9 @@ const Product = ({ products }) => {
                         {formatRupiah(product.price || 0)}
                       </p>
                     )}
+                    <p className="text-xs text-gray-500 mt-1">
+                      Stok: {product.stock ?? 0} pcs
+                    </p>
                   </div>
                 </div>
               </Link>

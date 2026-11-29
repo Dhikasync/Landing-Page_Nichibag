@@ -16,6 +16,7 @@ import KelolaRoute from './routes/KelolaRoute.js';
 import LogRoute from './routes/LogRoute.js';
 import seedAdmin from './utils/seedAdmin.js';
 import { seedContent } from './utils/seedContent.js';
+import { repairHomeContent } from './utils/featuredRepair.js';
 import Product from './models/Product.js';
 import Category from './models/Category.js';
 import Carousel from './models/Carousel.js';
@@ -64,6 +65,7 @@ const connectDB = () => {
         console.log('✅ Terhubung ke MongoDB');
         await seedAdmin();
         await seedContent({ Product, Category, Carousel, FeaturedProduct });
+        await repairHomeContent({ FeaturedProduct, Product, Category });
         return m.connection;
       })
       .catch((error) => {

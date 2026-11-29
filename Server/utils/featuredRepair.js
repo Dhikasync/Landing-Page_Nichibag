@@ -1,0 +1,84 @@
+/**
+ * Perbaikan data home yang menumpuk di production:
+ * - duplikat FeaturedProduct → simpan yang terbaru per nama
+ * - orphan FeaturedProduct (link /product/<id> yang sudah dihapus) → buang
+ * - gambar kategori yang masih /uploads/... → ganti ke aset /seed/
+ *
+ * Aman dijalankan ulang saat cold start serverless.
+ */
+
+const CATEGORY_FALLBACK = {
+  'Paper bag': '/seed/hero1.png',
+  'Gift box': '/seed/hero2.png',
+  Ribbon: '/seed/hero3.png',
+};
+
+const newer = (a, b) =>
+  new Date(a.createdAt || 0).getTime() > new Date(b.createdAt || 0).getTime();
+
+export const repairHomeContent = async ({
+  FeaturedProduct,
+  Product,
+  Category,
+  logger = console,
+}) => {
+  try {
+    const [featured, products] = await Promise.all([
+      FeaturedProduct.find({}),
+      Product.find({}),
+    ]);
+
+    const productIds = new Set(products.map((item) => String(item._id)));
+    const stockByNama = new Map(
+      products.filter((item) => item.name).map((item) => [item.name, item.stock])
+    );
+
+    const newestByNama = new Map();
+    for (const item of featured) {
+      const key = String(item.nama || '');
+      const current = newestByNama.get(key);
+      if (!current || newer(item, current)) newestByNama.set(key, item);
+    }
+
+    const toDelete = new Set();
+    for (const item of featured) {
+      const id = String(item._id);
+      if (String(newestByNama.get(String(item.nama || ''))?._id) !== id) {
+        toDelete.add(id);
+      }
+      const match = /^\/product\/([^/?]+)/.exec(item.link || '');
+      if (match && !productIds.has(match[1])) toDelete.add(id);
+    }
+
+    if (toDelete.size > 0) {
+      await FeaturedProduct.deleteMany({ _id: { $in: [...toDelete] } });
+      logger.log(`🧹 Featured duplikat/orphan dibersihkan: ${toDelete.size}`);
+    }
+
+    for (const item of newestByNama.values()) {
+      const stock = stockByNama.get(String(item.nama));
+      if (stock === undefined) continue;
+      await FeaturedProduct.updateMany(
+        { nama: item.nama },
+        { $set: { stock } }
+      );
+    }
+
+    let repairedCategories = 0;
+    for (const [nama, url] of Object.entries(CATEGORY_FALLBACK)) {
+      const result = await Category.updateMany(
+        { nama, url: { $regex: '^/uploads/' } },
+        { $set: { url } }
+      );
+      repairedCategories += result?.modifiedCount || 0;
+    }
+    if (repairedCategories > 0) {
+      logger.log(`🖼️  Gambar kategori diperbaiki: ${repairedCategories}`);
+    }
+
+    return { deletedFeatured: toDelete.size, repairedCategories };
+  } catch (error) {
+    logger.error(`❌ Gagal memperbaiki data home: ${error.message}`);
+    return { deletedFeatured: 0, repairedCategories: 0 };
+  }
+};

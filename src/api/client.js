@@ -45,6 +45,8 @@ api.interceptors.response.use(
 export const resolveImageUrl = (path) => {
   if (!path) return "";
   if (/^(https?:|data:|blob:)/i.test(path)) return path;
+  // Aset yang dilayani frontend (Vite/public) tidak boleh diberi prefix API.
+  if (/^\/(src\/|assets\/|seed\/)/.test(path)) return path;
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
