@@ -30,7 +30,8 @@ export const createProduct = async (
       stock,
     },
   });
-  return (await response.json()) as { _id: string };
+  const body = (await response.json()) as { _id?: string; data?: { _id: string } };
+  return { _id: body.data?._id || body._id || '' };
 };
 
 export const createFeatured = async (

@@ -148,6 +148,7 @@ const CartPage = () => {
                         updateQuantity(item._id, item.selectedColor?.name, -1)
                       }
                       className="p-1 text-red-700 hover:bg-white/50 rounded-full transition-all active:scale-90"
+                      aria-label="Kurangi jumlah di keranjang"
                     >
                       <Minus size={16} strokeWidth={2.5} />
                     </button>
@@ -158,7 +159,9 @@ const CartPage = () => {
                       onClick={() =>
                         updateQuantity(item._id, item.selectedColor?.name, 1)
                       }
-                      className="p-1 text-red-700 hover:bg-white/50 rounded-full transition-all active:scale-90"
+                      disabled={item.quantity >= (item.stock ?? 0)}
+                      className="p-1 text-red-700 hover:bg-white/50 rounded-full transition-all active:scale-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                      aria-label="Tambah jumlah di keranjang"
                     >
                       <Plus size={16} strokeWidth={2.5} />
                     </button>

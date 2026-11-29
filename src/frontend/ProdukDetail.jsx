@@ -20,6 +20,7 @@ import {
 // 1. Import SweetAlert dan CartContext
 import Swal from "sweetalert2";
 import { useCart } from "../context/CartContext";
+import { clampQuantity } from "../utils/cart";
 import { api, resolveImageUrl } from "../api/client";
 import { fadeInUp } from "../constants/motion";
 
@@ -104,8 +105,19 @@ const ProductDetail = () => {
       return;
     }
 
+    // Batasi jumlah mengikuti stok sebelum masuk keranjang
+    const finalQuantity = clampQuantity(quantity, product.stock ?? 0);
+    if (finalQuantity === 0) {
+      Swal.fire({
+        icon: "warning",
+        title: "Stok habis",
+        text: "Produk ini sedang tidak tersedia.",
+      });
+      return;
+    }
+
     // Masukkan ke Context
-    addToCart(product, selectedColor, quantity);
+    addToCart(product, selectedColor, finalQuantity);
 
     // Tampilkan notifikasi sukses
     Swal.fire({
@@ -361,8 +373,11 @@ const ProductDetail = () => {
 
                   {/* Tombol Plus */}
                   <button
-                    onClick={() => setQuantity(quantity + 1)}
-                    className="p-3 text-red-800 hover:text-red-600 hover:bg-white/50 rounded-full transition-all active:scale-90 bg-transparent border-0"
+                    onClick={() =>
+                      setQuantity(clampQuantity(quantity + 1, stock))
+                    }
+                    disabled={quantity >= stock}
+                    className="p-3 text-red-800 hover:text-red-600 hover:bg-white/50 rounded-full transition-all active:scale-90 bg-transparent border-0 disabled:opacity-40 disabled:cursor-not-allowed"
                     aria-label="Tambah jumlah"
                   >
                     <Plus size={18} strokeWidth={3} />

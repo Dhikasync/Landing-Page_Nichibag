@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
+import { clampQuantity, mergeCartQuantity } from '../utils/cart';
 
 const CartContext = createContext(null);
 
@@ -34,28 +35,27 @@ export const CartProvider = ({ children }) => {
   // Fungsi Tambah ke Keranjang (FIXED)
   const addToCart = (product, selectedColor, quantity) => {
     setCart((prevCart) => {
+      const stock = product?.stock ?? 0;
+      const nextQuantity = clampQuantity(quantity, stock);
+      if (nextQuantity === 0) return prevCart;
+
       // Cek apakah produk dengan warna yang sama sudah ada
       const existingItemIndex = prevCart.findIndex(
         (item) => item._id === product._id && item.selectedColor?.name === selectedColor?.name
       );
 
       if (existingItemIndex > -1) {
-        // Jika ada, update quantity-nya
+        const current = prevCart[existingItemIndex];
+        const merged = mergeCartQuantity(current.quantity, quantity, stock);
+        if (merged === 0) {
+          return prevCart.filter((_, index) => index !== existingItemIndex);
+        }
         const newCart = [...prevCart];
-
-        // PERBAIKAN:
-        // Jangan lakukan: newCart[existingItemIndex].quantity += quantity;
-        // Lakukan ini (buat object baru untuk item tersebut):
-        newCart[existingItemIndex] = {
-          ...newCart[existingItemIndex],
-          quantity: newCart[existingItemIndex].quantity + quantity
-        };
-
+        newCart[existingItemIndex] = { ...current, quantity: merged };
         return newCart;
-      } else {
-        // Jika belum, tambahkan item baru
-        return [...prevCart, { ...product, selectedColor, quantity }];
       }
+
+      return [...prevCart, { ...product, selectedColor, quantity: nextQuantity }];
     });
   };
 
@@ -68,13 +68,16 @@ export const CartProvider = ({ children }) => {
 
   // Fungsi Update Quantity
   const updateQuantity = (id, colorName, amount) => {
-    setCart((prevCart) => 
-      prevCart.map(item => {
-        if (item._id === id && item.selectedColor?.name === colorName) {
-          return { ...item, quantity: Math.max(1, item.quantity + amount) };
-        }
-        return item;
-      })
+    setCart((prevCart) =>
+      prevCart
+        .map((item) => {
+          if (item._id === id && item.selectedColor?.name === colorName) {
+            const next = clampQuantity(item.quantity + amount, item.stock ?? 0);
+            return { ...item, quantity: next };
+          }
+          return item;
+        })
+        .filter((item) => item.quantity > 0)
     );
   };
 
